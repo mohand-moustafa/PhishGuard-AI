@@ -79,4 +79,4 @@ cp .env.example .env            # fill in any keys you have
 
 ## License
 
-Academic project - DEPI graduation initiative, [year].
+Academic project - DEPI graduation initiative, [year]..
