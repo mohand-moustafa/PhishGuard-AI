@@ -1,28 +1,24 @@
-# --- Core ---
-pandas
-numpy
-python-dotenv
+# FastAPI host runtime
+fastapi
+uvicorn[standard]
+pydantic
+tree-sitter
+tree-sitter-javascript
 
-# --- Data collection ---
-requests
-beautifulsoup4
+# URL-model inference artifacts were trained with these versions
+numpy
+pandas
+joblib
+scikit-learn==1.9.1
+xgboost==3.4.1
 tldextract
 
-# --- Branch A: URL/HTML classical ML ---
-scikit-learn
-xgboost
-shap
+# Screenshot analysis
+Pillow
+opencv-python
+rapidocr_onnxruntime
 
-# --- Branch B: visual pipeline (added when we start it) ---
-# playwright
-# torch
-# transformers
-# ultralytics        # YOLO
-# easyocr
-
-# --- Backend API (added when we start it) ---
-# fastapi
-# uvicorn
-
-# --- Experiment tracking ---
-mlflow
+# Existing data-collection utilities
+python-dotenv
+requests
+beautifulsoup4

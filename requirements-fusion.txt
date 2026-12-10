@@ -1,0 +1,11 @@
+# Optional dependencies for the trained URL, ViT, and OCR fusion pipeline.
+-r requirements.txt
+torch
+torchvision
+transformers==4.57.1
+accelerate
+safetensors
+huggingface_hub
+addict==2.4.0
+dnspython
+python-whois

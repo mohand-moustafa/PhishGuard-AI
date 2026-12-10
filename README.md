@@ -1,82 +1,87 @@
 # PhishGuard AI
 
-A multimodal AI system that detects phishing websites in real time by
-combining three signals: the URL/domain itself, the page's HTML/DOM
-structure, and its visual appearance (screenshot-based analysis). Built as
-a graduation project for **Egypt Digital Pioneers Initiative (DEPI)** - AI &
-Data Science track, Microsoft ML Engineer specialization.
+PhishGuard is a FastAPI-based phishing-analysis demo. An analyst submits a URL in the web interface; the service captures approved public resources, replays them in a disposable, network-isolated Chromium container, and returns a report with URL, screenshot, OCR, and fused-model predictions alongside browser evidence.
 
-> **Status: Phase 1 - Data Collection.** No model training has started yet.
-> See `docs/PROJECT_PLAN.md` for the full roadmap and current week.
+## Current capabilities
 
-## The idea
+- React threat explorer served by FastAPI at `/explorer/`.
+- URL prediction using the saved URL model and engineered URL features.
+- Screenshot prediction using ViT, OCR prediction using Branch C, and the trained fusion model with pairwise fallbacks when a branch is unavailable.
+- DOM, interaction, JavaScript, and OCR evidence. Optional brand/CLIP models are loaded only from local files.
+- A disposable browser worker built from `Dockerfile.sandbox`; the API host needs access to a local Docker daemon.
+- JSON reports, screenshots, and replayable evidence retained in a local SQLite store.
 
-A URL is checked from three angles at once:
+The trained fusion artifacts are in `models/fusion/`; the ViT checkpoint is stored with Git LFS. Hugging Face's base ViT weights are downloaded on first use and cached locally. Branch C uses local RapidOCR by default; its pinned Baidu CUDA backend is opt-in and requires a GPU plus about 6.67 GB of Baidu model weights. The existing report still includes the independent URL-model prediction and browser-derived evidence.
 
-- **Branch A - URL & HTML analysis**: lexical features of the URL,
-  domain age, SSL certificate info, and the page's HTML/DOM (forms, hidden
-  iframes, external scripts, redirects).
-- **Branch B - Visual analysis**: a screenshot of the page is analyzed with
-  OCR, logo detection, and a Vision Transformer to catch pages that visually
-  impersonate a known brand even when the domain doesn't match.
-- **Fusion layer**: combines both branches into one decision + confidence
-  score, explained in plain language (via SHAP/Grad-CAM + an LLM
-  explanation layer) and surfaced live through a browser extension.
+## Repository layout
 
-Full architecture, data pipeline, weekly timeline, and team role split:
-**[`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md)**.
-
-## Team
-
-| Name | Role |
-|---|---|
-| Mohand Moustafa | TBD |
-| Mohamed Walid | TBD |
-| Noureldin Mahmoud | TBD |
-| Mahmoud Didamon | TBD |
-| Sama Tarek | TBD |
-| Martina safwat | TBD |
-
-## Project structure
-
-```
-phishguard-ai/
-├── data/                   # git-ignored - see data/README.md for access
-├── notebooks/              # exploratory analysis (Jupyter)
-├── src/
-│   ├── data_collection/    # scrapers/downloaders (OpenPhish, Tranco, PhiUSIIL...)
-│   ├── feature_extraction/ # URL + HTML + WHOIS/RDAP + SSL features
-│   ├── branch_a_model/     # XGBoost training + leakage audits
-│   ├── branch_b_model/     # OCR, logo detection, Vision Transformer
-│   ├── fusion/             # meta-classifier combining both branches
-│   ├── explainability/     # SHAP, Grad-CAM, LLM explanation layer
-│   └── api/                # FastAPI backend serving predictions
-├── extension/               # Chrome/Edge browser extension (Manifest V3)
-├── models/                  # trained model artifacts - git-ignored
-├── tests/
-└── docs/                    # project plan, notes, presentation material
+```text
+frontend/                 React threat explorer
+src/api/                  FastAPI application and endpoints
+src/sandbox/              Capture orchestration, isolated browser, analysis, and storage
+src/branch_b_model/       OCR and visual-analysis helpers
+src/data_collection/      Dataset collection utilities
+src/feature_extraction/    URL feature extraction
+src/branch_a_model/        Reserved for URL-model training code
+src/fusion/               Fusion inference and Branch C OCR code
+src/explainability/        Reserved for additional explainability code
+models/                   Runtime URL and fusion model artifacts
+data/                     Local datasets; raw and processed data are not committed
+tests/                    API, model-analysis, and sandbox tests
+docs/                     Architecture, project roadmap, and deployment guides
 ```
 
-## Setup
+## Run locally
+
+Use Python 3.12, Node.js 24, and Docker Engine with Linux containers. The API process must run on the same host as the Docker daemon (or have access to its socket) because it launches the disposable browser worker.
 
 ```bash
-git clone <https://github.com/mohand-moustafa/PhishGuard-AI.git>
-cd phishguard-ai
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env            # fill in any keys you have
+python -m venv .venv
+# Linux/macOS:
+source .venv/bin/activate
+# Windows PowerShell:
+# .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+# Install the trained fusion dependencies for multimodal predictions:
+python -m pip install -r requirements-fusion.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+docker buildx build --load -f Dockerfile.sandbox -t phishguard-browser:local .
 ```
 
-## Contributing (team workflow)
+Set a fresh access token in the server environment, then start the API:
 
-- Never commit directly to `main`. Branch off, then open a Pull Request.
-- Branch naming: `feature/<short-description>`, e.g. `feature/rdap-domain-age`.
-- Data and trained models are **not** committed to Git (too large, and they
-  change too often) - see `data/README.md` for where they actually live and
-  how to sync them.
-- Keep `requirements.txt` up to date whenever you add a new library.
+```bash
+# Linux/macOS
+export PHISHGUARD_SANDBOX_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+```
 
-## License
+In PowerShell:
 
-Academic project - DEPI graduation initiative, [year]..
+```powershell
+$env:PHISHGUARD_SANDBOX_TOKEN = (& python -c "import secrets; print(secrets.token_urlsafe(32))")
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/explorer/`. See [the Linux VM deployment guide](docs/DEPLOYMENT_LINUX_VM.md) and [safe-browser operations guide](docs/SAFE_BROWSER.md) before exposing the demo to a network.
+
+## Test
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The live Docker/browser tests are opt-in and require a working Linux-container Docker daemon.
+
+## Configuration and data
+
+- `PHISHGUARD_SANDBOX_TOKEN`: required bearer token; generate a unique value for each deployment and do not commit it.
+- `PHISHGUARD_SANDBOX_DATA`: optional path for the local SQLite evidence store; defaults to `.sandbox-data/`.
+- `PHISHGUARD_DOCKER_SOCKET`: optional Docker socket path for a non-default Linux daemon.
+- `PHISHGUARD_BRAND_MODELS`: optional local directory containing supported logo model files.
+
+Do not commit `.env`, datasets, screenshots, browser captures, or unapproved trained models. Required runtime artifacts are listed in `models/`; the model pipeline expects those paths and feature definitions.
+
+The ViT checkpoint is tracked through Git LFS. After cloning, run `git lfs pull` and ensure the VM can download the Hugging Face ViT base model on its first inference, or provision its cache in advance with `HF_HOME`.

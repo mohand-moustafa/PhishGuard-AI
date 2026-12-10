@@ -1,0 +1,6 @@
+-r requirements.txt
+
+httpx
+pytest
+psutil
+playwright==1.65.2

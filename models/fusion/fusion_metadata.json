@@ -1,0 +1,52 @@
+{
+  "version": "ABC",
+  "model_path": "fusion_model.joblib",
+  "source_csv": "fusion_test_with_probs_c.csv",
+  "feature_order": [
+    "logit_a",
+    "logit_b",
+    "logit_c"
+  ],
+  "probability_columns": [
+    "prob_a",
+    "prob_b",
+    "prob_c"
+  ],
+  "threshold": 0.22328894242297234,
+  "threshold_target_recall": 0.95,
+  "threshold_selection": "5-fold stratified OOF on the 70% training split",
+  "branch_thresholds": {
+    "Branch A": 0.5,
+    "Branch B": 0.5,
+    "Branch C": 0.35
+  },
+  "pair_fusion_thresholds": {
+    "Fusion AB": 0.23734830852148042,
+    "Fusion AC": 0.10557718914750025,
+    "Fusion BC": 0.1476879612674561
+  },
+  "fallback_models": {
+    "ab": "fusion_fallback_ab.joblib",
+    "ac": "fusion_fallback_ac.joblib",
+    "bc": "fusion_fallback_bc.joblib"
+  },
+  "epsilon": 1e-06,
+  "random_state": 42,
+  "test_size": 0.3,
+  "row_count": 699,
+  "label_counts": {
+    "0": 528,
+    "1": 171
+  },
+  "train_count": 489,
+  "test_count": 210,
+  "coefficients": {
+    "logit_a": 0.12521944517581562,
+    "logit_b": 0.6433214071049095,
+    "logit_c": -0.5148638468918662
+  },
+  "intercept": -0.48396955039761475,
+  "calibrated_model_path": "fusion_calibrated_model.joblib",
+  "calibration_brier_score": 0.04553367356343457,
+  "scikit_learn_version": "1.9.0"
+}

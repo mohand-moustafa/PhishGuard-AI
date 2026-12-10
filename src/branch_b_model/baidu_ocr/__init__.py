@@ -1,0 +1,1 @@
+"""OCR processing helpers for the visual-analysis branch."""

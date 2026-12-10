@@ -1,61 +1,69 @@
-# ===== Data (large files - never commit raw/processed data to Git) =====
-data/raw/*.csv
-data/raw/*.zip
-data/raw/*.txt
-data/processed/*.csv
-data/processed/*.parquet
+# Datasets and captured pages
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+html_raw/
+screenshots/
 *.png
 *.jpg
 *.jpeg
 !docs/**/*.png
 !docs/**/*.jpg
 
-# ===== HTML dumps from crawling =====
-html_raw/
-screenshots/
-
-# ===== Trained models (large files - never commit to Git) =====
-models/*.pkl
-models/*.pt
-models/*.pth
-models/*.onnx
-models/*.h5
+# Local analysis data and experiment outputs
+/.sandbox-data/
 mlruns/
 mlflow.db
 
-# ===== Environment / secrets =====
+# Generated model artifacts; keep only the deployable artifacts in the repository
+models/**/*.pkl
+models/**/*.pt
+models/**/*.pth
+models/**/*.onnx
+models/**/*.h5
+models/**/*.joblib
+!models/full_pca_pipeline.joblib
+!models/ocr_preprocessor.joblib
+!models/xgb_ocr_model.joblib
+!models/xgboost/lr_model.joblib
+!models/fusion/
+!models/fusion/**/*.json
+!models/fusion/**/*.joblib
+!models/fusion/**/*.pt
+
+# Environment and secrets
 .env
 *.env
 !.env.example
 
-# ===== Python =====
+# Python
 venv/
 env/
 .venv/
 __pycache__/
-*.pyc
-*.pyo
-.ipynb_checkpoints/
+*.py[cod]
 *.egg-info/
 build/
 dist/
+.pytest_cache/
+.coverage
+coverage.xml
+.ipynb_checkpoints/
 
-# ===== Jupyter =====
-.ipynb_checkpoints
-
-# ===== IDE =====
+# IDE and OS
 .vscode/
 .idea/
 *.swp
-
-# ===== OS =====
 .DS_Store
 Thumbs.db
 
-# ===== Browser extension build artifacts =====
+# Frontend and extension build artifacts
+node_modules/
+frontend/dist/
 extension/*.zip
 extension/dist/
 
-# ===== Logs =====
+# Logs
 *.log
 logs/

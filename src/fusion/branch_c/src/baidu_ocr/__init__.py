@@ -1,0 +1,1 @@
+"""Baidu and RapidOCR inference helpers."""

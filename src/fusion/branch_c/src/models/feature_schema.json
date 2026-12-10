@@ -1,0 +1,59 @@
+{
+    "feature_columns": [
+        "ocr_text_length",
+        "ocr_word_count",
+        "contains_url",
+        "contains_email",
+        "credential_keyword_count",
+        "verification_keyword_count",
+        "financial_keyword_count",
+        "urgency_keyword_count",
+        "prize_winning_keyword_count",
+        "spin_wheel_keyword_count",
+        "giveaway_keyword_count",
+        "lottery_keyword_count",
+        "reward_claim_keyword_count",
+        "sensitive_data_keyword_count",
+        "personal_information_keyword_count",
+        "threat_keyword_count",
+        "call_to_action_keyword_count",
+        "total_keyword_matches",
+        "detected_language",
+        "prize_and_payment",
+        "credential_and_urgency",
+        "credential_and_verification",
+        "sensitive_data_and_urgency"
+    ],
+    "numerical_features": [
+        "ocr_text_length",
+        "ocr_word_count",
+        "credential_keyword_count",
+        "verification_keyword_count",
+        "financial_keyword_count",
+        "urgency_keyword_count",
+        "prize_winning_keyword_count",
+        "spin_wheel_keyword_count",
+        "giveaway_keyword_count",
+        "lottery_keyword_count",
+        "reward_claim_keyword_count",
+        "sensitive_data_keyword_count",
+        "personal_information_keyword_count",
+        "threat_keyword_count",
+        "call_to_action_keyword_count",
+        "total_keyword_matches",
+        "prize_and_payment",
+        "credential_and_urgency",
+        "credential_and_verification",
+        "sensitive_data_and_urgency"
+    ],
+    "binary_features": [
+        "contains_url",
+        "contains_email"
+    ],
+    "categorical_features": [
+        "detected_language"
+    ],
+    "threshold": 0.35,
+    "positive_class": "phishing",
+    "negative_class": "legitimate"
+}
