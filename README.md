@@ -1,10 +1,11 @@
 # PhishGuard AI
 
-PhishGuard is a FastAPI-based phishing-analysis demo. An analyst submits a URL in the web interface; the service captures approved public resources, replays them in a disposable, network-isolated Chromium container, and returns a report with URL, screenshot, OCR, and fused-model predictions alongside browser evidence.
+PhishGuard is a FastAPI-based phishing-analysis demo with a Gradio presentation interface. An analyst submits a URL in the web interface; the service captures approved public resources, replays them in a disposable, network-isolated Chromium container, and returns a report with URL, screenshot, OCR, and fused-model predictions alongside browser evidence.
 
 ## Current capabilities
 
-- React threat explorer served by FastAPI at `/explorer/`.
+- Gradio presentation interface at `/`, with URL and screenshot analysis.
+- React threat explorer served by FastAPI at `/explorer/` for the detailed browser-evidence workflow.
 - URL prediction using the saved URL model and engineered URL features.
 - Screenshot prediction using ViT, OCR prediction using Branch C, and the trained fusion model with pairwise fallbacks when a branch is unavailable.
 - DOM, interaction, JavaScript, and OCR evidence. Optional brand/CLIP models are loaded only from local files.
@@ -18,6 +19,7 @@ The trained fusion artifacts are in `models/fusion/`; the ViT checkpoint is stor
 ```text
 frontend/                 React threat explorer
 src/api/                  FastAPI application and endpoints
+src/ui/                   Gradio presentation interface
 src/sandbox/              Capture orchestration, isolated browser, analysis, and storage
 src/branch_b_model/       OCR and visual-analysis helpers
 src/data_collection/      Dataset collection utilities
@@ -64,7 +66,13 @@ $env:PHISHGUARD_SANDBOX_TOKEN = (& python -c "import secrets; print(secrets.toke
 python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/explorer/`. See [the Linux VM deployment guide](docs/DEPLOYMENT_LINUX_VM.md) and [safe-browser operations guide](docs/SAFE_BROWSER.md) before exposing the demo to a network.
+In a second terminal, set the same `PHISHGUARD_SANDBOX_TOKEN` value and start the presentation UI:
+
+```bash
+python -m src.ui.gradio_app
+```
+
+Open `http://127.0.0.1:7860/` for the Gradio presentation interface or `http://127.0.0.1:8000/explorer/` for the React threat explorer. See [the Linux VM deployment guide](docs/DEPLOYMENT_LINUX_VM.md) and [safe-browser operations guide](docs/SAFE_BROWSER.md) before exposing the demo to a network.
 
 ## Test
 
@@ -78,6 +86,7 @@ The live Docker/browser tests are opt-in and require a working Linux-container D
 ## Configuration and data
 
 - `PHISHGUARD_SANDBOX_TOKEN`: required bearer token; generate a unique value for each deployment and do not commit it.
+- `PHISHGUARD_SANDBOX_API_URL`: optional internal API URL for the Gradio UI; defaults to `http://127.0.0.1:8000/api/sandbox`.
 - `PHISHGUARD_SANDBOX_DATA`: optional path for the local SQLite evidence store; defaults to `.sandbox-data/`.
 - `PHISHGUARD_DOCKER_SOCKET`: optional Docker socket path for a non-default Linux daemon.
 - `PHISHGUARD_BRAND_MODELS`: optional local directory containing supported logo model files.

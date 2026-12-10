@@ -79,14 +79,14 @@ def test_optional_baidu_backend_only_patches_expected_model_source(tmp_path, mon
         "eos_token_id=tokenizer.eos_token_id,",
         "max_length=max_length,",
     ))
-    (tmp_path / "model.py").write_text(source, encoding="utf-8")
+    (tmp_path / "modeling_unlimitedocr.py").write_text(source, encoding="utf-8")
     monkeypatch.setattr(ocr_engine, "HF_MODULES_CACHE", tmp_path)
-    monkeypatch.setattr(ocr_engine, "get_cached_module_file", lambda *args, **kwargs: "model.py")
+    monkeypatch.setattr(ocr_engine, "get_cached_module_file", lambda *args, **kwargs: "modeling_unlimitedocr.py")
 
     _, checks = ocr_engine.prepare_baidu_model_code()
 
     assert all(checks.values())
-    assert "max_new_tokens=max_length" in (tmp_path / "model.py").read_text(encoding="utf-8")
+    assert "max_new_tokens=max_length" in (tmp_path / "modeling_unlimitedocr.py").read_text(encoding="utf-8")
 
 
 def test_optional_baidu_backend_rejects_unrecognized_model_source(tmp_path, monkeypatch):
@@ -94,10 +94,10 @@ def test_optional_baidu_backend_rejects_unrecognized_model_source(tmp_path, monk
     pytest.importorskip("transformers")
     from src.fusion.branch_c.src.baidu_ocr import ocr_engine
 
-    model_file = tmp_path / "model.py"
+    model_file = tmp_path / "modeling_unlimitedocr.py"
     model_file.write_text("changed upstream implementation", encoding="utf-8")
     monkeypatch.setattr(ocr_engine, "HF_MODULES_CACHE", tmp_path)
-    monkeypatch.setattr(ocr_engine, "get_cached_module_file", lambda *args, **kwargs: "model.py")
+    monkeypatch.setattr(ocr_engine, "get_cached_module_file", lambda *args, **kwargs: "modeling_unlimitedocr.py")
 
     with pytest.raises(RuntimeError, match="Expected masked_scatter source pattern"):
         ocr_engine.prepare_baidu_model_code()

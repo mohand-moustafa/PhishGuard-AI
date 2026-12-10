@@ -1,6 +1,6 @@
 # Linux VM deployment for the live demo
 
-This deployment runs FastAPI on the VM host and launches the browser worker as a disposable Docker container on the same Docker daemon. Do not put the API in a container with `/var/run/docker.sock` mounted: access to a rootful Docker socket is effectively host-administrator access.
+This deployment runs FastAPI and the Gradio presentation interface on the VM host and launches the browser worker as a disposable Docker container on the same Docker daemon. Do not put the API in a container with `/var/run/docker.sock` mounted: access to a rootful Docker socket is effectively host-administrator access.
 
 ## VM requirements
 
@@ -14,6 +14,7 @@ This deployment runs FastAPI on the VM host and launches the browser worker as a
 Run these commands from the repository root on the VM:
 
 ```bash
+git pull --ff-only
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -34,7 +35,35 @@ HF_HOME=/var/lib/phishguard/huggingface
 
 Restrict the file to the service account (`chmod 600`). Never commit the token, paste it into source control, or expose it in a public presentation. Create the evidence directory with permissions for that account.
 
-Start the API under a process manager such as systemd, loading that environment file. Bind Uvicorn to `127.0.0.1:8000`; terminate TLS with a reverse proxy and expose only HTTPS to the presentation network. Do not publish port 8000 directly. The Explorer is served at `/explorer/`; its API requests require the bearer token.
+Start the API under a process manager such as systemd, loading that environment file. Bind Uvicorn to `127.0.0.1:8000`; do not publish port 8000 directly. The Gradio interface reads the same token from the environment and calls the API over loopback, so the token is not sent to the browser.
+
+For an existing API-only deployment, install the new dependency before starting the Gradio service:
+
+```bash
+.venv/bin/pip install gradio==5.49.1
+sudo systemctl restart phishguard-api.service
+```
+
+Install the presentation interface as a separate loopback-only service:
+
+```bash
+sudo cp deploy/phishguard-gradio.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now phishguard-gradio.service
+sudo systemctl status phishguard-gradio.service --no-pager
+```
+
+The service listens on `127.0.0.1:7860`. Configure Caddy to terminate TLS and reverse proxy the public hostname to that service:
+
+```caddyfile
+phishguard-ai.spaincentral.cloudapp.azure.com {
+    reverse_proxy 127.0.0.1:7860
+}
+```
+
+Keep ports 80 and 443 open for Caddy and certificate renewal. Do not expose ports 8000 or 7860 publicly. The React Explorer remains available on the API service at `/explorer/` for local use; the public hostname serves the Gradio presentation interface.
+
+The public interface intentionally has no sandbox shutdown control. Manage the API, Gradio, and Docker services from the VM instead. The legacy `sandbox_client.py` shipped with the source bundle contains a fixed token and Windows-specific Docker paths; do not install or reuse it.
 
 The API host must use the same local Docker daemon where `phishguard-browser:local` was built. If using a rootless or non-default daemon, set `PHISHGUARD_DOCKER_SOCKET` to its socket path in the service environment. The worker image is launched with `--pull=never`, so rebuild it whenever `Dockerfile.sandbox` or its worker files change.
 
@@ -42,7 +71,7 @@ Fusion runs in the scan worker after the isolated browser returns its viewport s
 
 ## Before the presentation
 
-1. Verify the TLS URL, firewall rules, and access token from the same browser/network the committee will use.
+1. Verify the HTTPS URL and firewall rules from the same browser/network the committee will use; keep the API token only in the server environment.
 2. Submit a benign test URL and confirm that the report reaches a terminal state and includes the expected screenshot and model status.
 3. Keep a locally available demo URL and a recorded backup; external sites can change or become unavailable.
 4. Confirm the VM can access the expected Docker image and evidence directory after a service restart.
